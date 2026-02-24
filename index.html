@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Portal Rekod Kehadiran SEEP 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+margin:0;
+font-family:Segoe UI;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+header{
+text-align:center;
+padding:20px;
+background:#081c24;
+}
+.container{
+width:95%;
+margin:auto;
+margin-top:20px;
+background:white;
+color:black;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+button{
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin:2px;
+}
+.hadir{background:#28a745;color:white;}
+.bersebab{background:#ffc107;}
+.tanpa{background:#dc3545;color:white;}
+.login-box{
+width:300px;
+margin:100px auto;
+background:white;
+color:black;
+padding:20px;
+border-radius:10px;
+}
+table{
+width:100%;
+border-collapse:collapse;
+}
+th,td{
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+}
+.dashboard{
+margin-top:30px;
+}
+footer{
+text-align:center;
+padding:15px;
+background:#081c24;
+margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>SMK SELIRIK, Kapit</h2>
+<h3>Portal Rekod Kehadiran SEEP 2026</h3>
+</header>
+
+<div id="loginPage" class="login-box">
+<h3>Login Portal</h3>
+<input type="text" id="id" placeholder="ID"><br><br>
+<input type="password" id="password" placeholder="Katalaluan"><br><br>
+<button onclick="login()">Log Masuk</button>
+<p id="error" style="color:red;"></p>
+</div>
+
+<div id="portal" style="display:none;">
+<div class="container">
+
+<h3>Dashboard Analitik Kehadiran</h3>
+<canvas id="chart"></canvas>
+<div id="summary"></div>
+
+<hr>
+
+<h3>Papar Rekod Penuh</h3>
+<button onclick="loadData()">Refresh Data</button>
+<div id="rekod"></div>
+
+</div>
+</div>
+
+<footer>
+Hakcipta NDJE@Selirik, Kapit 2026
+</footer>
+
+<script>
+
+const WEB_APP_URL="https://script.google.com/macros/s/AKfycbxpQy_Km2we1MHhY-jBok3Uu66z6uFzHhivlKcW-O_Nlnquma99lUcj13IHgyBa2Ybe/exec";
+
+function login(){
+if(document.getElementById("id").value=="Guru" &&
+document.getElementById("password").value=="SEEP2026"){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("portal").style.display="block";
+loadData();
+}else{
+document.getElementById("error").innerHTML="Login Tidak Sah!";
+}
+}
+
+function loadData(){
+fetch(WEB_APP_URL)
+.then(res=>res.json())
+.then(data=>{
+let hadir=0, bersebab=0, tanpa=0;
+
+let html="<table><tr><th>Tarikh</th><th>Guru</th><th>Subjek</th><th>Pelajar</th><th>Status</th></tr>";
+
+for(let i=1;i<data.length;i++){
+html+="<tr>";
+html+="<td>"+new Date(data[i][0]).toLocaleDateString()+"</td>";
+html+="<td>"+data[i][1]+"</td>";
+html+="<td>"+data[i][3]+"</td>";
+html+="<td>"+data[i][6]+"</td>";
+html+="<td>"+data[i][7]+"</td>";
+html+="</tr>";
+
+if(data[i][7]=="Hadir") hadir++;
+if(data[i][7]=="Tidak Hadir Bersebab") bersebab++;
+if(data[i][7]=="Tidak Hadir Tanpa Sebab") tanpa++;
+}
+
+html+="</table>";
+document.getElementById("rekod").innerHTML=html;
+
+document.getElementById("summary").innerHTML=
+"<h4>Jumlah Hadir: "+hadir+
+"<br>Tidak Hadir Bersebab: "+bersebab+
+"<br>Tidak Hadir Tanpa Sebab: "+tanpa+
+"<br>Peratus Kehadiran: "+((hadir/(hadir+bersebab+tanpa))*100).toFixed(2)+"%</h4>";
+
+renderChart(hadir,bersebab,tanpa);
+});
+}
+
+function renderChart(hadir,bersebab,tanpa){
+new Chart(document.getElementById('chart'),{
+type:'pie',
+data:{
+labels:['Hadir','Bersebab','Tanpa Sebab'],
+datasets:[{
+data:[hadir,bersebab,tanpa],
+backgroundColor:['green','gold','red']
+}]
+}
+});
+}
+
+</script>
+</body>
+</html>
